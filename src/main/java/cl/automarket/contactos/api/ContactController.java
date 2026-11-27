@@ -12,6 +12,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api")
@@ -48,8 +49,12 @@ public class ContactController {
                 .body(Map.of("id", message.id, "mensaje", "Consulta recibida"));
     }
 
-    @GetMapping({"/admin/contactos", "/v1/admin/contactos"})
-    public List<ContactView> list() {
-        return repository.findAll().stream().map(ContactView::from).toList();
+    @GetMapping("/admin/contactos")
+    @SecurityRequirement(name = "bearerAuth")
+    public List<Dtos.ContactView> all() {
+        return repo.findAll()
+                .stream()
+                .map(Dtos.ContactView::from)
+                .toList();
     }
 }
