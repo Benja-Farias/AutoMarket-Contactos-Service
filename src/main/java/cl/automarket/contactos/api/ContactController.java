@@ -25,7 +25,7 @@ public class ContactController {
 
     public record ContactInput(
             @NotBlank @Size(max = 100) String nombre,
-            @NotBlank @Email String correo,
+            @NotBlank @Email @Size(max = 100) String correo,
             @NotBlank @Size(max = 2000) String comentario
     ) {}
 
