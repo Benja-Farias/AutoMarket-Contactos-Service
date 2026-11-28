@@ -1,7 +1,8 @@
 package cl.automarket.contactos.api;
 
 import cl.automarket.contactos.model.ContactMessage;
-import cl.automarket.contactos.repo.ContactRepository;
+import cl.automarket.contactos.service.ContactService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,10 +17,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class ContactController {
-    private final ContactRepository repository;
+    private final ContactService service;
 
-    public ContactController(ContactRepository repository) {
-        this.repository = repository;
+    public ContactController(ContactService service) {
+        this.service = service;
     }
 
     public record ContactInput(
@@ -31,7 +32,7 @@ public class ContactController {
     public record ContactView(
             String id, String nombre, String correo, String comentario, Instant creadoEn
     ) {
-        static ContactView from(ContactMessage contact) {
+        public static ContactView from(ContactMessage contact) {
             return new ContactView(contact.id, contact.nombre, contact.correo,
                     contact.comentario, contact.creadoEn);
         }
@@ -39,17 +40,12 @@ public class ContactController {
 
     @PostMapping({"/contacto", "/v1/contacto"})
     public ResponseEntity<Map<String, Object>> send(@Valid @RequestBody ContactInput input) {
-        ContactMessage message = new ContactMessage();
-        message.nombre = input.nombre().trim();
-        message.correo = input.correo().trim();
-        message.comentario = input.comentario().trim();
-        repository.save(message);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of("id", message.id, "mensaje", "Consulta recibida"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.send(input));
     }
 
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping({"/admin/contactos", "/v1/admin/contactos"})
     public List<ContactView> list() {
-        return repository.findAll().stream().map(ContactView::from).toList();
+        return service.list();
     }
 }
