@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 public class ContactController {
     private final ContactService service;
 
@@ -38,13 +38,13 @@ public class ContactController {
         }
     }
 
-    @PostMapping({"/contacto", "/v1/contacto"})
+    @PostMapping("/contacto")
     public ResponseEntity<Map<String, Object>> send(@Valid @RequestBody ContactInput input) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.send(input));
     }
 
     @SecurityRequirement(name = "bearerAuth")
-    @GetMapping({"/admin/contactos", "/v1/admin/contactos"})
+    @GetMapping("/admin/contactos")
     public List<ContactView> list() {
         return service.list();
     }

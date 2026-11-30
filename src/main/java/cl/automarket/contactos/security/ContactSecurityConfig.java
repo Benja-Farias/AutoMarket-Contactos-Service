@@ -22,9 +22,9 @@ public class ContactSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/error")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/contacto", "/api/v1/contacto")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/contacto")
                         .permitAll()
-                        .requestMatchers("/api/admin/contactos", "/api/v1/admin/contactos")
+                        .requestMatchers("/api/v1/admin/contactos")
                         .hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
